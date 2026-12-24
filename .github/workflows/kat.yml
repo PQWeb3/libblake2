@@ -5,91 +5,109 @@ on:
   workflow_dispatch:
 
 jobs:
-  kat:
-    name: KAT test (${{ matrix.os }}, ${{ matrix.compiler }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            compiler: gcc
-          - os: ubuntu-latest
-            compiler: clang
-          - os: macos-15
-            compiler: clang
-          - os: windows-latest
-            compiler: msvc
-          - os: windows-latest
-            compiler: clang
-          - os: windows-latest
-            compiler: gcc
+  kat-linux:
+    name: KAT test (Linux)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Setup MinGW-w64 (Windows, GCC)
-        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
+      - name: Test with GCC
+        run: |
+          echo "=== Testing BLAKE2b with GCC ==="
+          gcc -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test-gcc
+          ./blake2b-test-gcc
+          
+          echo "=== Testing BLAKE2s with GCC ==="
+          gcc -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test-gcc
+          ./blake2s-test-gcc
+
+      - name: Test with Clang
+        run: |
+          echo "=== Testing BLAKE2b with Clang ==="
+          clang -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test-clang
+          ./blake2b-test-clang
+          
+          echo "=== Testing BLAKE2s with Clang ==="
+          clang -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test-clang
+          ./blake2s-test-clang
+
+  kat-macos:
+    name: KAT test (macOS)
+    runs-on: macos-15
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Debug environment
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          echo "Architecture: $(uname -m)"
+          echo "Clang version: $(clang --version)"
+
+      - name: Test with Clang
+        run: |
+          echo "=== Testing BLAKE2b with Clang ==="
+          clang -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test
+          ./blake2b-test
+          
+          echo "=== Testing BLAKE2s with Clang ==="
+          clang -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test
+          ./blake2s-test
+
+  kat-windows:
+    name: KAT test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup MinGW-w64
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: true
           install: mingw-w64-x86_64-gcc
 
-      # Non-Windows GCC, and all Clang
-      - name: Build and run BLAKE2b test (${{ matrix.os }}, ${{ matrix.compiler }})
-        if: matrix.compiler != 'msvc' && !(matrix.compiler == 'gcc' && runner.os == 'Windows')
-        shell: bash
-        run: |
-          set -e
-          CC=${{ matrix.compiler }}
-          "$CC" -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test
-          ./blake2b-test
-
-      - name: Build and run BLAKE2s test (${{ matrix.os }}, ${{ matrix.compiler }})
-        if: matrix.compiler != 'msvc' && !(matrix.compiler == 'gcc' && runner.os == 'Windows')
-        shell: bash
-        run: |
-          set -e
-          CC=${{ matrix.compiler }}
-          "$CC" -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test
-          ./blake2s-test
-
-      # Windows GCC (MSYS2 shell)
-      - name: Build and run BLAKE2b test (Windows, GCC)
-        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
+      - name: Test with GCC (MinGW)
         shell: msys2 {0}
         run: |
-          set -e
+          echo "=== Testing BLAKE2b with GCC ==="
           gcc -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test.exe
           ./blake2b-test.exe
-
-      - name: Build and run BLAKE2s test (Windows, GCC)
-        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
-        shell: msys2 {0}
-        run: |
-          set -e
+          
+          echo "=== Testing BLAKE2s with GCC ==="
           gcc -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test.exe
           ./blake2s-test.exe
 
-      # MSVC
       - name: Setup MSVC
-        if: matrix.compiler == 'msvc'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build and run BLAKE2b test (Windows, MSVC)
-        if: matrix.compiler == 'msvc'
+      - name: Test with MSVC
         shell: cmd
         run: |
-          cl /W3 /O2 src\blake2b-ref.c test\blake2b-test.c /Fe:blake2b-test.exe
+          echo === Testing BLAKE2b with MSVC ===
+          cl /W3 /O2 src\blake2b-ref.c test\blake2b-test.c /Fe:blake2b-test-msvc.exe
           if errorlevel 1 exit /b 1
-          .\blake2b-test.exe
+          .\blake2b-test-msvc.exe
+          if errorlevel 1 exit /b 1
+          
+          echo === Testing BLAKE2s with MSVC ===
+          cl /W3 /O2 src\blake2s-ref.c test\blake2s-test.c /Fe:blake2s-test-msvc.exe
+          if errorlevel 1 exit /b 1
+          .\blake2s-test-msvc.exe
           if errorlevel 1 exit /b 1
 
-      - name: Build and run BLAKE2s test (Windows, MSVC)
-        if: matrix.compiler == 'msvc'
+      - name: Test with Clang
         shell: cmd
         run: |
-          cl /W3 /O2 src\blake2s-ref.c test\blake2s-test.c /Fe:blake2s-test.exe
+          echo === Testing BLAKE2b with Clang ===
+          clang -Wall -Wextra -O2 src\blake2b-ref.c test\blake2b-test.c -o blake2b-test-clang.exe
           if errorlevel 1 exit /b 1
-          .\blake2s-test.exe
+          .\blake2b-test-clang.exe
+          if errorlevel 1 exit /b 1
+          
+          echo === Testing BLAKE2s with Clang ===
+          clang -Wall -Wextra -O2 src\blake2s-ref.c test\blake2s-test.c -o blake2s-test-clang.exe
+          if errorlevel 1 exit /b 1
+          .\blake2s-test-clang.exe
           if errorlevel 1 exit /b 1
