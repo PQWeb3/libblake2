@@ -1,0 +1,95 @@
+name: Multi-platform KAT test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  kat:
+    name: KAT test (${{ matrix.os }}, ${{ matrix.compiler }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            compiler: gcc
+          - os: ubuntu-latest
+            compiler: clang
+          - os: macos-latest
+            compiler: clang
+          - os: windows-latest
+            compiler: msvc
+          - os: windows-latest
+            compiler: clang
+          - os: windows-latest
+            compiler: gcc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MinGW-w64 (Windows, GCC)
+        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+
+      # Non-Windows GCC, and all Clang
+      - name: Build and run BLAKE2b test (${{ matrix.os }}, ${{ matrix.compiler }})
+        if: matrix.compiler != 'msvc' && !(matrix.compiler == 'gcc' && runner.os == 'Windows')
+        shell: bash
+        run: |
+          set -e
+          CC=${{ matrix.compiler }}
+          "$CC" -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test
+          ./blake2b-test
+
+      - name: Build and run BLAKE2s test (${{ matrix.os }}, ${{ matrix.compiler }})
+        if: matrix.compiler != 'msvc' && !(matrix.compiler == 'gcc' && runner.os == 'Windows')
+        shell: bash
+        run: |
+          set -e
+          CC=${{ matrix.compiler }}
+          "$CC" -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test
+          ./blake2s-test
+
+      # Windows GCC (MSYS2 shell)
+      - name: Build and run BLAKE2b test (Windows, GCC)
+        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -e
+          gcc -Wall -Wextra -O2 "src/blake2b-ref.c" "test/blake2b-test.c" -o blake2b-test.exe
+          ./blake2b-test.exe
+
+      - name: Build and run BLAKE2s test (Windows, GCC)
+        if: matrix.compiler == 'gcc' && runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -e
+          gcc -Wall -Wextra -O2 "src/blake2s-ref.c" "test/blake2s-test.c" -o blake2s-test.exe
+          ./blake2s-test.exe
+
+      # MSVC
+      - name: Setup MSVC
+        if: matrix.compiler == 'msvc'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build and run BLAKE2b test (Windows, MSVC)
+        if: matrix.compiler == 'msvc'
+        shell: cmd
+        run: |
+          cl /W3 /O2 src\blake2b-ref.c test\blake2b-test.c /Fe:blake2b-test.exe
+          if errorlevel 1 exit /b 1
+          .\blake2b-test.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Build and run BLAKE2s test (Windows, MSVC)
+        if: matrix.compiler == 'msvc'
+        shell: cmd
+        run: |
+          cl /W3 /O2 src\blake2s-ref.c test\blake2s-test.c /Fe:blake2s-test.exe
+          if errorlevel 1 exit /b 1
+          .\blake2s-test.exe
+          if errorlevel 1 exit /b 1
