@@ -1,7 +1,13 @@
 # libBLAKE2
 
+> **macOS Status:** CI tests are non-blocking due to frequent runner queue cancellations. 
+> <br>
+> Compatibility is **verified locally** on macOS. Contributions to improve CI stability are welcome!
+> <br>
+> [![Multi-platform KAT test (macOS)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos)
+> [![Multi-platform KAT test (Linux & Windows)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-Windows+linux.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-Windows+linux.yml)
+
 [![clang-format check (Linux)](https://github.com/PQWeb3/libblake2/actions/workflows/format.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/format.yml)
-[![multi-platform KAT test](https://github.com/PQWeb3/libblake2/actions/workflows/kat.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat.yml)
 <br>
 ![License](badges/License-Apache%202.0-blue.svg)
 ![Language](badges/language-C99-blue.svg)
