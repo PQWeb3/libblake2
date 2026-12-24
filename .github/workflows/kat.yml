@@ -16,7 +16,7 @@ jobs:
             compiler: gcc
           - os: ubuntu-latest
             compiler: clang
-          - os: macos-latest
+          - os: macos-15
             compiler: clang
           - os: windows-latest
             compiler: msvc
