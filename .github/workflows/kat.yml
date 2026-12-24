@@ -25,7 +25,7 @@ jobs:
           - os: windows-latest
             compiler: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup MinGW-w64 (Windows, GCC)
         if: matrix.compiler == 'gcc' && runner.os == 'Windows'
