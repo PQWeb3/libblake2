@@ -4,7 +4,7 @@
 > <br>
 > Compatibility is **verified locally** on macOS. Contributions to improve CI stability are welcome!
 > <br>
-> [![Multi-platform KAT test (macOS)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos)
+> [![Multi-platform KAT test (macOS)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-macos.yml)
 > [![Multi-platform KAT test (Linux & Windows)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-Windows+linux.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/kat-Windows+linux.yml)
 
 [![clang-format check (Linux)](https://github.com/PQWeb3/libblake2/actions/workflows/format.yml/badge.svg)](https://github.com/PQWeb3/libblake2/actions/workflows/format.yml)
