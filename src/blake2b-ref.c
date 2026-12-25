@@ -119,7 +119,7 @@ int blake2b_init_key(blake2b_state *S, size_t outlen, const void *key, size_t ke
   return 0;
 }
 
-int blake2b_init_with_key_salt_personal(blake2b_state *S, uint8_t outlen, const void *key,
+int blake2b_init_with_key_salt_personal(blake2b_state *S, size_t outlen, const void *key,
                                         size_t keylen, const void *salt, const void *personal) {
   blake2b_param P[1];
 
