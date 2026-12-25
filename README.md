@@ -21,19 +21,20 @@ A portable C implementation of the BLAKE2 cryptographic hash function, providing
 .
 ├── .github/
 │   └── workflows/
-│       ├── format.yml    # CI: clang-format check (Linux)
-│       └── kat.yml       # CI: multi-platform KAT test
+│       ├── format.yml            # CI: clang-format check (Linux)
+│       ├── kat-macos.yml         # CI: KAT test for macOS
+│       └── kat-Windows+linux.yml # CI: KAT test for Windows and Linux
 ├── include/
-│   └── blake2.h          # Public header: state structs, param structs, API declarations
+│   └── blake2.h                  # Public header: state structs, param structs, API declarations
 ├── src/
-│   ├── blake2-impl.h     # Internal helper macros and utilities
-│   ├── blake2b-ref.c     # BLAKE2b implementation
-│   └── blake2s-ref.c     # BLAKE2s implementation
+│   ├── blake2-impl.h             # Internal helper macros and utilities
+│   ├── blake2b-ref.c             # BLAKE2b implementation
+│   └── blake2s-ref.c             # BLAKE2s implementation
 ├── test/
-│   ├── blake2-kat.h      # Known-Answer Test (KAT) vectors
-│   ├── blake2b-test.c    # BLAKE2b test program
-│   └── blake2s-test.c    # BLAKE2s test program
-├── badges/               # badges for README
+│   ├── blake2-kat.h              # Known-Answer Test (KAT) vectors
+│   ├── blake2b-test.c            # BLAKE2b test program
+│   └── blake2s-test.c            # BLAKE2s test program
+├── badges/                       # badges for README
 ├── .clang-format
 ├── LICENSE
 └── README.md
